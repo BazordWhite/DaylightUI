@@ -1271,10 +1271,14 @@ local LEFT_BAND = { [0] = L["under 30 min left"], [1] = L["under 2 h left"], [2]
 function BP.StepText(s)
     if s.auctionID then
         local out = s.mine and L["Yours"] or s.owner or L["An auction"]
+        -- The game's Cyrillic fallback can render the seller name but may not
+        -- contain U+00B7 (MIDDLE DOT). Use ASCII punctuation for mixed-script
+        -- owner lines so the separator stays visible with that fallback face.
+        local sep = type(out) == "string" and out:find("[\128-\255]") and "  -  " or SEP
         local band = LEFT_BAND[s.timeLeft]
-        if band then out = out .. SEP .. band end
-        if s.bid then out = out .. SEP .. string.format(L["bid %s"], money(s.bid))
-        elseif s.minBid and not s.unit then out = out .. SEP .. string.format(L["bids from %s"], money(s.minBid)) end
+        if band then out = out .. sep .. band end
+        if s.bid then out = out .. sep .. string.format(L["bid %s"], money(s.bid))
+        elseif s.minBid and not s.unit then out = out .. sep .. string.format(L["bids from %s"], money(s.minBid)) end
         return out
     end
     local n = ns.Thousands(s.qty)
